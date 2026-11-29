@@ -78,3 +78,8 @@ lerna-debug.log*
 MIRRAGE Cyber Interface UI Kit.png
 AI_HANDOFF.md
 migration
+
+# Private session-image build recipes, provisioned on the build host.
+/containers/ctf/Dockerfile
+/containers/mirage/Dockerfile
+/ctf-design-local/Dockerfile
