@@ -331,6 +331,7 @@ class ProductionKubernetesService(KubernetesService):
             volume_mounts=[client.V1VolumeMount(
                 name="ctf-flags", mount_path="/run/mirrage-flags", read_only=True
             )],
+            env=[client.V1EnvVar(name="CTF_DEVELOPER_SSH_PUBLIC_KEY", value=settings.CTF_DEVELOPER_SSH_PUBLIC_KEY)],
             ports=[
                 client.V1ContainerPort(container_port=22, name="ctf-ssh"),
                 client.V1ContainerPort(container_port=80, name="ctf-http")
