@@ -321,7 +321,13 @@ class ProductionKubernetesService(KubernetesService):
             ),
             security_context=container_security_context,
             readiness_probe=ctf_readiness,
-            env=[client.V1EnvVar(name="CTF_DEVELOPER_SSH_PUBLIC_KEY", value=settings.CTF_DEVELOPER_SSH_PUBLIC_KEY)],
+            env=[client.V1EnvVar(
+                name="CTF_DEVELOPER_SSH_PUBLIC_KEY",
+                value=settings.CTF_DEVELOPER_SSH_PUBLIC_KEY or None,
+                value_from=None if settings.CTF_DEVELOPER_SSH_PUBLIC_KEY else client.V1EnvVarSource(
+                    config_map_key_ref=client.V1ConfigMapKeySelector(
+                        name="mirrage-developer-ssh", key="player.pub", optional=True)),
+            )],
             volume_mounts=[client.V1VolumeMount(
                 name="ctf-flags", mount_path="/run/mirrage-flags", read_only=True
             )],
