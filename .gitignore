@@ -83,3 +83,6 @@ migration
 /containers/ctf/Dockerfile
 /containers/mirage/Dockerfile
 /ctf-design-local/Dockerfile
+
+# Root-owned developer SSH keys on the EC2 checkout.
+/.private-ssh/
