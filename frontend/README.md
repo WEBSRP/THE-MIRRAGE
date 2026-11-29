@@ -1,6 +1,6 @@
 # MIRRAGE frontend revamped
 
-React/Vite frontend for the MIRRAGE platform. This is the active application in `frontend/`; the previous interface is retained separately in `frontend-old/`.
+React/Vite frontend for the MIRRAGE platform. The application source lives in `frontend/`.
 
 ## Run locally
 
