@@ -162,7 +162,7 @@ def test_policies_select_owner_session_and_allow_no_other_outbound(monkeypatch):
     assert a["spec"]["ingress"][0]["from"] == [{"ipBlock": {"cidr": "10.8.0.10/32"}}]
     assert b["spec"]["ingress"][0]["from"] == [{"ipBlock": {"cidr": "10.8.0.11/32"}}]
     assert a["spec"]["egress"] == [{"to": [{"ipBlock": {"cidr": "10.8.0.10/32"}}],
-                                     "ports": [{"protocol": "TCP", "port": 4444}]}]
+                                     "ports": [{"protocol": "TCP", "port": p} for p in sorted([4444, 1337, 4545, 8443, 9001])]}]
     monkeypatch.setattr(settings, "SESSION_CALLBACK_PORTS", [])
     assert player_network_policy("p", "s", "u", "10.8.0.10")["spec"]["egress"] == []
     with pytest.raises(ValueError):

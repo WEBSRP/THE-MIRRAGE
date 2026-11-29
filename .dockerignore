@@ -19,5 +19,6 @@
 .aws
 .codex
 .agents
+.private-ssh
 AI_HANDOFF.md
 migration

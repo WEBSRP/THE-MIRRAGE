@@ -159,6 +159,14 @@ revocation remain publication/operations work in [the audit handoff](CTF_AUDIT_H
 
 ## Checks
 
+Deploy the updated CTF image before enabling the backend's HTTP readiness probe.
+The probe requests `/_health` through Nginx and the forum backend. For optional
+developer SSH, set `CTF_DEVELOPER_SSH_PUBLIC_KEY` to a single OpenSSH public key
+in the backend environment, or supply the public key as `player.pub` in the
+`mirrage-developer-ssh` ConfigMap in the session namespace. The environment
+setting takes precedence. With neither source configured, the updated image
+leaves SSH disabled. Keep the private key on the developer’s trusted host.
+
 To build and smoke-test the target image locally (Docker required):
 
 ```bash
