@@ -1,0 +1,64 @@
+.christmas-display { position: relative; }
+.christmas-switch {
+  position: absolute;
+  right: 5%;
+  top: 2px;
+  z-index: 2;
+}
+.christmas-switch .mxv-button {
+  border: none;
+  color: var(--muted-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--muted);
+}
+.christmas-display .mxv-core-meta span:nth-child(2) { display: none; }
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  mask-image: linear-gradient(100deg, #000 1%, #0005 14% 33%, #000 56%);
+  color: color-mix(in srgb, var(--blue) 25%, var(--white));
+}
+.christmas-snow[data-light="true"] { color: #6a9db7; }
+.christmas-snow i {
+  position: absolute;
+  inset: -480px -90px 0;
+  background: currentColor;
+  mask: url('./snow.svg') repeat;
+  mask-size: 480px 480px;
+  opacity: .4;
+  animation: snowfall 20s linear infinite;
+}
+.christmas-snow i:nth-child(2) {
+  mask-position: 93px 72px;
+  mask-size: 390px 320px;
+  opacity: .25;
+  animation-duration: 29s;
+  animation-delay: -11s;
+  --fall: 320px;
+}
+.christmas-snow i:nth-child(3) {
+  inset-block-start: -720px;
+  mask-size: 760px 720px;
+  opacity: .59;
+  animation-duration: 14s;
+  animation-delay: -5s;
+  --fall: 720px;
+}
+.christmas-snow[data-paused="true"] i { animation-play-state: paused; }
+@keyframes snowfall {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(27px, calc(var(--fall, 480px) * .25)); }
+  50%  { transform: translate(-7px, calc(var(--fall, 480px) * .50)); }
+  75%  { transform: translate(-25px, calc(var(--fall, 480px) * .75)); }
+  100% { transform: translate(0, var(--fall, 480px)); }
+}
+@media (max-width: 760px) {
+  .christmas-snow { mask-image: linear-gradient(90deg, #000, #0006 18% 73%, #000); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow { display: none; }
+}
