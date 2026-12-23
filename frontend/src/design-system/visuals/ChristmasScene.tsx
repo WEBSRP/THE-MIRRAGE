@@ -3,6 +3,7 @@ import { useDesign } from '../DesignProvider';
 import { useCanvasScene } from './useCanvasScene';
 import { useScenePreferences } from './useScenePreferences';
 import { SignalCore } from './SignalCore';
+import { SantaFlight } from './SantaFlight';
 import { drawTree } from './christmasTree';
 import './christmas.css';
 
@@ -67,6 +68,7 @@ function Tree() {
 
   return <>
     {motion && <div className="christmas-snow" aria-hidden="true" data-light={theme === 'light'} data-paused={paused}><i /><i /><i /></div>}
+    {motion && <SantaFlight paused={paused} />}
     <section className="mxv-core christmas-tree" aria-label="Christmas tree">
       <div className="mxv-core-meta"><span>MRG / CHRISTMAS</span></div>
       <div ref={viewportRef} className="mxv-viewport mxv-core-viewport"
@@ -86,7 +88,7 @@ function Tree() {
         <fieldset className="mxv-controls" aria-label="Christmas controls">
           <button type="button" className="mxv-button mxv-button--accent" aria-pressed={lit} onClick={toggleLights}>Lights</button>
           <button type="button" className="mxv-button" disabled={!motion} title={motionReason || undefined}
-            aria-label={paused ? 'Resume tree and snow' : 'Pause tree and snow'} onClick={() => setPaused(!paused)}>
+            aria-label={paused ? 'Resume Christmas animation' : 'Pause Christmas animation'} onClick={() => setPaused(!paused)}>
             {paused ? 'Resume' : 'Pause'}
           </button>
         </fieldset>

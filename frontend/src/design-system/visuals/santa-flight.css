@@ -1,0 +1,118 @@
+.santa-sky {
+  --sky-top: 78px;
+  --sky-bottom: calc(100dvh - 100% - 45px);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.santa-route {
+  width: clamp(185px, 22vw, 300px);
+  animation: santa-flight 24s linear -3s infinite;
+}
+.santa-team {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: santa-float 3s ease-in-out infinite;
+}
+.santa-deer { animation: santa-bound .62s ease-in-out infinite; }
+.santa-deer-head {
+  transform-origin: 44px 36px;
+  animation: santa-nod .62s ease-in-out infinite;
+}
+.santa-stride { animation: santa-gallop .62s ease-in-out infinite; }
+.santa-stride-offset { animation-direction: reverse; }
+.santa-hoof {
+  transform-origin: 3px 10px;
+  animation: santa-knee .62s ease-in-out infinite;
+  animation-direction: inherit;
+}
+.santa-lead :is(.santa-deer, .santa-stride, .santa-hoof, .santa-deer-head) {
+  animation-delay: -.18s;
+}
+.santa-trail { animation: santa-sparkle .85s ease-in-out infinite alternate; }
+.santa-toss { animation: santa-throw 3s ease-in-out infinite; }
+
+/* A parcel leaves the mitten at the top of each throw, one every three seconds. */
+.santa-gift {
+  opacity: 0;
+  animation: santa-drop 9s linear .45s infinite;
+}
+.santa-gift + .santa-gift { animation-delay: 3.45s; }
+.santa-gift + .santa-gift + .santa-gift { animation-delay: 6.45s; }
+.santa-arc {
+  animation: santa-arc 9s linear infinite;
+  animation-delay: inherit;
+}
+.santa-parcel {
+  animation: santa-tumble 9s linear infinite;
+  animation-delay: inherit;
+}
+.santa-sky[data-paused="true"] * { animation-play-state: paused; }
+
+/* Turn beyond the edge of the viewport, then return along the lower edge. */
+@keyframes santa-flight {
+  0%   { transform: translate3d(-110%, var(--sky-top), 0); }
+  47%  { transform: translate3d(calc(100vw + 110%), var(--sky-top), 0); }
+  50%  { transform: translate3d(calc(100vw + 10%), var(--sky-bottom), 0) scaleX(-1); }
+  97%  { transform: translate3d(-210%, var(--sky-bottom), 0) scaleX(-1); }
+  100% { transform: translate3d(-110%, var(--sky-top), 0); }
+}
+@keyframes santa-float {
+  0%, 100% { transform: translateY(8px) rotate(2deg); }
+  50% { transform: translateY(-8px) rotate(-3deg); }
+}
+@keyframes santa-bound {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes santa-nod {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-6deg); }
+}
+@keyframes santa-gallop {
+  0%, 100% { transform: rotate(8deg); }
+  24% { transform: rotate(48deg); }
+  75% { transform: rotate(-54deg); }
+}
+@keyframes santa-knee {
+  0%, 100% { transform: rotate(-14deg); }
+  24% { transform: rotate(-28deg); }
+  75% { transform: rotate(38deg); }
+}
+@keyframes santa-throw {
+  0%, 36%, 100% { transform: rotate(-22deg); }
+  15% { transform: rotate(33deg); }
+}
+@keyframes santa-drop {
+  0% { opacity: 1; transform: translateX(25px); }
+  17% { opacity: 1; }
+  21%, 100% { opacity: 0; transform: translateX(-178px); }
+}
+/* Keep horizontal speed constant while gravity reverses the vertical motion. */
+@keyframes santa-arc {
+  0% { transform: translateY(19px); animation-timing-function: cubic-bezier(.33,.67,.67,1); }
+  6% { transform: translateY(-21px); animation-timing-function: cubic-bezier(.33,0,.67,.33); }
+  21%, 100% { transform: translateY(229px); }
+}
+@keyframes santa-tumble {
+  0% { transform: scale(.45) rotate(-15deg); }
+  4% { transform: scale(1) rotate(-65deg); }
+  17% { transform: scale(1) rotate(-240deg); }
+  21%, 100% { transform: scale(.5) rotate(-300deg); }
+}
+@keyframes santa-sparkle {
+  from { opacity: .9; transform: translateX(0); }
+  to { opacity: .25; transform: translateX(-14px); }
+}
+@media (max-width: 760px) {
+  .santa-sky { --sky-top: 69px; --sky-bottom: calc(100dvh - 100% - 25px); }
+}
+@media (max-width: 420px) {
+  .santa-sky { --sky-top: 98px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-sky { display: none; }
+}
