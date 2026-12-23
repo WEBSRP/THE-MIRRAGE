@@ -108,7 +108,7 @@ export function NetworkScene({ compact }: { compact: boolean }) {
             aria-label="3D network view"
             aria-pressed={depth && !unavailable}
             disabled={!preferences.depth || unavailable}
-            title={!preferences.depth ? '3D disabled in Design Studio' : 'Switch between planar and spatial views'}
+            title="Switch between planar and spatial views"
             onClick={() => setSpatial((value) => !value)}
           >{depth && !unavailable ? '3D' : '2D'}</button>
           <button

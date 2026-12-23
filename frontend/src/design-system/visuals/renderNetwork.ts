@@ -1,4 +1,4 @@
-import type { Palette } from '../types';
+import type { Palette } from '../themes';
 import { isIncident, networkEdges, networkNodes, nodeById, type NetworkNode } from './networkGeometry';
 import { clamp, mixPoint, project, type Camera, type HitTarget, type ProjectedPoint } from './sceneMath';
 import type { SceneFrame } from './useCanvasScene';

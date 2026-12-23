@@ -10,12 +10,3 @@ export function InteractiveSignalCore({ compact = false }: { compact?: boolean }
 export function InteractiveNetworkScene({ compact = false }: { compact?: boolean }) {
   return <NetworkScene compact={compact} />;
 }
-
-export function DesignStudioPreview() {
-  return (
-    <div className="mxv-studio-preview">
-      <InteractiveSignalCore compact />
-      <InteractiveNetworkScene compact />
-    </div>
-  );
-}

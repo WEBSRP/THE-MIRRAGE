@@ -1,7 +1,6 @@
 /* All selectors are scoped to these visuals; no legacy scene classes are reused. */
 .mxv-core,
-.mxv-network,
-.mxv-studio-preview {
+.mxv-network {
   position: relative;
   min-width: 0;
   width: 100%;
@@ -289,12 +288,6 @@
 .mxv-network--compact .mxv-inspector { margin-top: 12px; padding-top: 12px; }
 .mxv-network--compact .mxv-details { gap: 10px 18px; }
 
-.mxv-studio-preview {
-  display: grid;
-  grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1.5fr);
-  align-items: center;
-  gap: 24px;
-}
 
 @container (max-width: 260px) {
   .mxv-core-viewport { height: 170px; }
@@ -324,7 +317,6 @@
 }
 
 @media (max-width: 600px) {
-  .mxv-studio-preview { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .mxv-network:not(.mxv-network--compact) { padding: 16px; }
 }
 

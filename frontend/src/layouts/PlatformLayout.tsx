@@ -5,7 +5,6 @@ import { Icon, Wordmark, type IconName } from '../components/Icon';
 import { SiteFooter } from '../components/SiteFooter';
 import { Badge, IconButton } from '../components/ui';
 import { useApp, useTheme } from '../state/AppState';
-import { DesignStudio } from '../design-system/DesignStudio';
 import './workspace-space.css';
 
 type NavItem = { label: string; path: string; icon: IconName; end?: boolean; badge?: string };
@@ -29,7 +28,6 @@ export function PlatformLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [studioOpen, setStudioOpen] = useState(false);
   const { user, logout, activities } = useApp();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -58,7 +56,6 @@ export function PlatformLayout() {
         <header className="platform-topbar">
           <div className="platform-topbar-left"><button aria-label="Open navigation" className="platform-mobile-menu" onClick={() => setMobileOpen(true)} type="button"><Icon name="menu" size={20} /></button><div className="platform-breadcrumb"><span>Workspace</span><Icon name="chevron-right" size={13} /><strong>{pageTitle}</strong></div></div>
           <div className="platform-topbar-actions">
-            <button aria-label="Design Studio" className="platform-studio-trigger" onClick={() => setStudioOpen(true)} type="button"><Icon name="spark" size={15} /><span>Design Studio</span></button>
             <button aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} aria-pressed={theme === 'light'} className="platform-theme-toggle" onClick={toggleTheme} type="button"><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} /><span>{theme === 'dark' ? 'Light' : 'Dark'}</span></button>
             <div className="platform-menu-wrap"><IconButton active={notificationsOpen} icon="bell" label="Open notifications" onClick={() => { setNotificationsOpen((current) => !current); setAccountOpen(false); }} />{newActivityCount > 0 ? <span className="platform-notification-count">{newActivityCount}</span> : null}{notificationsOpen ? <Dropdown className="platform-notification-menu"><div className="platform-dropdown-heading"><strong>Signals</strong><Badge tone="lime">{newActivityCount} new</Badge></div>{activities.slice(0, 3).map((activity) => <button className="platform-notification-item" key={activity.id} onClick={() => { navigate('/dashboard'); closeMenus(); }} type="button"><span className={`activity-dot activity-dot-${activity.tone}`} /><span><strong>{activity.title}</strong><small>{activity.detail}</small></span></button>)}</Dropdown> : null}</div>
             <div className="platform-menu-wrap"><button className="platform-account-button" onClick={() => { setAccountOpen((current) => !current); setNotificationsOpen(false); }} type="button"><span className="platform-avatar">{user.avatar}</span><span className="platform-account-copy"><strong>{user.username}</strong><small>{user.role}</small></span><Icon name="chevron-down" size={14} /></button>{accountOpen ? <Dropdown className="platform-account-menu"><button onClick={() => { navigate('/profile'); closeMenus(); }} type="button"><Icon name="user" size={15} /> Profile</button><button onClick={() => { navigate('/settings'); closeMenus(); }} type="button"><Icon name="settings" size={15} /> Settings</button><div className="platform-dropdown-divider" /><button className="is-danger" onClick={() => { logout(); navigate('/login'); closeMenus(); }} type="button"><Icon name="logout" size={15} /> Log out</button></Dropdown> : null}</div>
@@ -67,7 +64,6 @@ export function PlatformLayout() {
         <main className="platform-content"><Outlet /></main>
         <SiteFooter />
       </div>
-      <DesignStudio open={studioOpen} onClose={() => setStudioOpen(false)} />
     </div>
   );
 }

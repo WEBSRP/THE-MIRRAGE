@@ -1,4 +1,4 @@
-/* Preset sidebar widths must not reserve an empty column behind the mobile drawer. */
+/* Sidebar widths must not reserve an empty column behind the mobile drawer. */
 @media (max-width: 820px) {
   .platform-shell .platform-main,
   .platform-shell.sidebar-collapsed .platform-main { margin-left: 0; min-width: 0; }

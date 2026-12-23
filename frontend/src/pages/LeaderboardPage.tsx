@@ -76,7 +76,7 @@ export function LeaderboardPage() {
                       height: '28px',
                       borderRadius: '50%',
                       backgroundColor: isSelf ? 'var(--lime)' : 'var(--line)',
-                      color: isSelf ? '#000000' : 'var(--white)',
+                      color: isSelf ? 'var(--ink)' : 'var(--white)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',

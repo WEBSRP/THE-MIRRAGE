@@ -197,7 +197,7 @@ function ChallengeRow({
       </span>
       <span className="challenge-catalog-name">
         <strong>{challenge.title}</strong>
-        <small>{challenge.category} · {challenge.tags.join(' · ')}</small>
+        <small>{[...new Set([challenge.category, ...challenge.tags])].join(' · ')}</small>
       </span>
       <span className="challenge-catalog-description">{challenge.description}</span>
       <span className="challenge-catalog-difficulty">

@@ -111,7 +111,7 @@
   .santa-sky { --sky-top: 69px; --sky-bottom: calc(100dvh - 100% - 25px); }
 }
 @media (max-width: 420px) {
-  .santa-sky { --sky-top: 98px; }
+  .santa-sky { --sky-top: 74px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .santa-sky { display: none; }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useDesign } from '../DesignProvider';
+import { useTheme } from '../../state/AppState';
 import { useScenePreferences } from './useScenePreferences';
 import './christmas.css';
 
@@ -46,7 +46,7 @@ export function useChristmas() {
 
 export function ChristmasSeason({ children }: { children: ReactNode }) {
   const active = useChristmasDates();
-  const { theme } = useDesign();
+  const { theme } = useTheme();
   const { motion } = useScenePreferences();
   const [paused, setPaused] = useState(false);
   const [festive, setFestive] = useState(() => {

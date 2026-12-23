@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, Mark } from '../components/Icon';
 import { useApp, useTheme } from '../state/AppState';
-import { DesignStudio } from '../design-system/DesignStudio';
 import { InteractiveSignalCore } from '../design-system/InteractiveVisuals';
 import { SiteFooter } from '../components/SiteFooter';
 import './landing-space.css';
@@ -10,9 +9,7 @@ import './landing-space.css';
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
   const { challenges, isAuthenticated, solvedChallengeIds } = useApp();
-  const [studioOpen, setStudioOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeStudio = useCallback(() => setStudioOpen(false), []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -34,9 +31,6 @@ export function LandingPage() {
           <Link to="/login" onClick={() => setMenuOpen(false)}>{isAuthenticated ? 'Workspace' : 'Sign in'}</Link>
         </nav>
         <div className="landing-header-actions">
-          <button className="landing-design-button" onClick={() => setStudioOpen(true)} type="button">
-            <Icon name="spark" size={14} /><span>Explore Designs</span>
-          </button>
           <button className="landing-icon-button" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} onClick={toggleTheme} type="button">
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
           </button>
@@ -101,7 +95,6 @@ export function LandingPage() {
       </main>
 
       <SiteFooter backToTop />
-      <DesignStudio open={studioOpen} onClose={closeStudio} />
     </div>
   );
 }

@@ -29,15 +29,13 @@ Sign in at `/login` with your email and verify the six-digit OTP sent to your in
 
 An opening notice explains that this educational project runs on demand and asks players to message their preferred date, time, and time zone. It appears once per browser tab session. LinkedIn, X, and Instagram logo icons link to the project's contact profiles. The public `VITE_CONTACT_*_URL` variables shown in `.env.example` optionally override those HTTPS profile links at build time.
 
-Profile edits and notification preferences currently use browser state; theme and design preferences persist locally. No development login or test credentials are bundled in the frontend.
+Profile edits and notification preferences currently use browser state; the selected theme persists locally. No development login or test credentials are bundled in the frontend.
 
 Available pages include `/login`, `/verify-otp`, `/dashboard`, `/vpn`, `/challenges`, `/challenges/:id`, `/sessions`, `/leaderboard`, `/docs`, `/profile`, and `/settings`. Legacy `/register`, `/forgot-password`, and `/reset-password` URLs redirect to `/login`.
 
-## Design Studio
+## Appearance
 
-The `Explore Designs` / `Design Studio` control is available on the public surface and in the authenticated workspace. It provides 18 starting presets, live search and category filters, favorites, recent designs, side-by-side comparisons, previous/next navigation, random combinations, custom preset saving, motion intensity, an independent 3D-effects switch, and a Logo Lab with Signal Core, Cyber Grid, Egyptian Eye, Critical Signal, and Cipher Orbit marks. Static and dynamic logo choices persist locally and update the interface wordmark plus browser favicon.
-
-The selected preset, favorites, recent designs, custom presets, animation preference, and 3D preference are stored under separate `mirrage-design-*` browser keys so visual exploration never resets account, challenge, VPN, or session state.
+Use the sun or moon control to switch between dark and light themes. The browser saves the choice under `mirrage-theme`. Both the interface and the canvas illustrations use the palettes in `src/design-system/themes.ts`.
 
 The dashboard contains an interactive simulated 3D network topology: drag to rotate, use the controls to zoom/reset, select nodes, hover for IP/status details, and toggle between `3D` and `2D`. The public hero contains a separate pointer-responsive signal core. Both are mock visualizations and do not scan networks or execute commands.
 
@@ -55,8 +53,8 @@ The renderer uses procedural 3D coordinates projected onto a transparent Canvas 
 `npm run test:visuals` covers flat versus perspective projection, edge alignment, incident-link selection, and depth-aware hit testing (five tests).
 
 1. Open `/`, rotate and activate the core, then pause and reset it.
-2. Open **Explore Designs**, select a preset, switch light/dark, and reload. The design should persist.
-3. Enable reduced motion or disable 3D in the studio. Automatic motion should stop; node inspection remains usable.
+2. Switch between light and dark and reload. Verify the selected theme persists across pages.
+3. Enable reduced motion in the operating system. Automatic motion should stop; node inspection remains usable.
 4. Sign in using an email OTP. Inspect a node in `/dashboard`, zoom, reset, and switch to 2D.
 5. At 320px and desktop widths, check the landing menu, workspace navigation, and scene controls. Changing designs must leave the current account and progress intact.
 

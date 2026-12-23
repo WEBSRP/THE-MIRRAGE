@@ -1,4 +1,4 @@
-import type { Palette } from '../types';
+import type { Palette } from '../themes';
 import { coreGeometry, orbitalPoint, simpleCoreGeometry, type CoreLayer } from './coreGeometry';
 import { clamp, project, scalePoint, type Camera, type ProjectedPoint } from './sceneMath';
 import type { SceneFrame } from './useCanvasScene';

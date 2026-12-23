@@ -1,4 +1,4 @@
-import type { Palette } from '../types';
+import type { Palette } from '../themes';
 import { project, TAU, type Vec3 } from './sceneMath';
 import type { SceneFrame } from './useCanvasScene';
 

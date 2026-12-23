@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useDesign } from '../DesignProvider';
+import { useTheme } from '../../state/AppState';
 import { useCanvasScene } from './useCanvasScene';
 import { useScenePreferences } from './useScenePreferences';
 import { SignalCore } from './SignalCore';
@@ -22,7 +22,7 @@ export function SeasonalSignal() {
 }
 
 function Tree() {
-  const { theme } = useDesign();
+  const { theme } = useTheme();
   const { motion, intensity, depth, palette, motionReason } = useScenePreferences();
   const { paused, togglePause } = useChristmas();
   const [lit, setLit] = useState(true);

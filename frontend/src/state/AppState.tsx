@@ -1,5 +1,6 @@
+import { applyTheme } from '../design-system/themes';
 import { canDownloadSessionVpn } from '../services/sessionService';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   type ActivityItem,
   type Challenge as UIChallenge,
@@ -157,8 +158,8 @@ const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void; setT
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem('mirrage-theme') === 'light' ? 'light' : 'dark');
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+  useLayoutEffect(() => {
+    applyTheme(theme);
     window.localStorage.setItem('mirrage-theme', theme);
   }, [theme]);
   const value = useMemo(() => ({ theme, setTheme, toggleTheme: () => setTheme((current) => current === 'dark' ? 'light' : 'dark') }), [theme]);

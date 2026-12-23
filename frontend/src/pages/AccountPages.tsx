@@ -169,7 +169,7 @@ export function ProfilePage() {
 
 export function SettingsPage() {
   const { user, logout, pushToast } = useApp();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [notifications, setNotifications] = useState({
     activity: true,
     targets: true,
@@ -200,28 +200,28 @@ export function SettingsPage() {
             <div className="settings-section-heading">
               <div>
                 <span className="platform-card-kicker">Appearance</span>
-                <h2>Set the atmosphere.</h2>
+                <h2>Theme</h2>
               </div>
               <Icon name={theme === 'dark' ? 'moon' : 'sun'} size={19} />
             </div>
             <div className="settings-choice-row">
               <div>
                 <strong>Color theme</strong>
-                <p>Switch between the MIRRAGE night signal and high-clarity day mode.</p>
+                <p>Use dark or light mode on this device.</p>
               </div>
-              <button
-                aria-pressed={theme === 'light'}
-                className="theme-choice"
-                onClick={toggleTheme}
-                type="button"
-              >
-                <span className={theme === 'dark' ? 'is-active' : ''}>
-                  <Icon name="moon" size={14} /> Dark
-                </span>
-                <span className={theme === 'light' ? 'is-active' : ''}>
-                  <Icon name="sun" size={14} /> Light
-                </span>
-              </button>
+              <div aria-label="Color theme" className="theme-choice" role="group">
+                {(['dark', 'light'] as const).map((choice) => (
+                  <button
+                    key={choice}
+                    aria-pressed={theme === choice}
+                    onClick={() => setTheme(choice)}
+                    type="button"
+                  >
+                    <Icon name={choice === 'dark' ? 'moon' : 'sun'} size={14} />
+                    {choice === 'dark' ? 'Dark' : 'Light'}
+                  </button>
+                ))}
+              </div>
             </div>
           </Card>
 
