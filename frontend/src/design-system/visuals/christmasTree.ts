@@ -1,5 +1,5 @@
 import type { Palette } from '../types';
-import { project, TAU, type Camera, type Vec3 } from './sceneMath';
+import { project, TAU, type Vec3 } from './sceneMath';
 import type { SceneFrame } from './useCanvasScene';
 
 type Needle = Vec3 & { size: number; tint: number };
@@ -38,11 +38,16 @@ function makeFir() {
   }
   return { needles, ornaments };
 }
-const fir = makeFir();
+let geometry: ReturnType<typeof makeFir> | undefined;
 
-export function drawTree(frame: SceneFrame, camera: Camera, time: number, depth: boolean, lit: boolean, palette: Palette, light: boolean) {
+export function drawTree(frame: SceneFrame, time: number, depth: boolean, lit: boolean, palette: Palette, light: boolean) {
   const { context: ctx, width, height, lowPower } = frame;
-  const unit = Math.min(height, width) * .402;
+  const fir = geometry ??= makeFir();
+  const camera = { yaw: time * .17, pitch: -.1 };
+  // Fit the full star halo (1.01 + .127 × 2.45 units above the origin)
+  // and the base rings, shifting the origin slightly below center.
+  const unit = Math.min(height, width) * .385;
+  ctx.translate(0, unit * .08);
   const screen = (p: Vec3) => project(p, camera, depth, width, height, unit);
   const gold = light ? '#b2610a' : '#ffce77';
   const green = light ? '#007365' : '#39e4b2';
@@ -64,7 +69,7 @@ export function drawTree(frame: SceneFrame, camera: Camera, time: number, depth:
   }
 
   const base = screen({ x: 0, y: .994, z: 0 });
-  glow(width / 2, height * .57, unit * 1.16, green, .12);
+  glow(width / 2, height / 2, unit * 1.16, green, .12);
   ctx.strokeStyle = palette.blue;
   for (const radius of [.84, .91, 1.06]) {
     ctx.globalAlpha = radius === .91 ? .35 : .16;

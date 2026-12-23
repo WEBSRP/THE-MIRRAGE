@@ -1,4 +1,5 @@
 .christmas-display { position: relative; }
+.christmas-tree .mxv-core-viewport { pointer-events: none; }
 .christmas-switch {
   position: absolute;
   right: 5%;

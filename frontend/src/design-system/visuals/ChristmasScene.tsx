@@ -1,19 +1,36 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDesign } from '../DesignProvider';
 import { useCanvasScene } from './useCanvasScene';
-import { createSceneCamera, useSceneCamera } from './useSceneCamera';
 import { useScenePreferences } from './useScenePreferences';
 import { SignalCore } from './SignalCore';
 import { drawTree } from './christmasTree';
 import './christmas.css';
 
-const initial = { pitch: -0.1, yaw: 0 };
+// One edition only. Use the same cutoff worldwide, including already-open tabs.
+const start = Date.parse('2026-12-01T00:00:00+05:30');
+const end = Date.parse('2027-01-02T00:00:00+05:30');
 
-export function isChristmas(date = new Date()) {
-  return date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 5);
+export function SeasonalSignal() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const boundary = now < start ? start : end;
+    if (now >= end) return;
+    const refresh = () => setNow(Date.now());
+    // Long waits can overflow the signed 32-bit browser timeout.
+    const timer = window.setTimeout(refresh, Math.min(boundary - Date.now(), 2_147_483_647));
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [now]);
+
+  return now >= start && now < end ? <ChristmasScene /> : <SignalCore compact={false} />;
 }
 
-export function ChristmasScene() {
+function ChristmasScene() {
   const [festive, setFestive] = useState(() => {
     try { return sessionStorage.getItem('mirrage-classic-signal') !== 'true'; }
     catch { return true; }
@@ -39,36 +56,21 @@ function Tree() {
   const { motion, intensity, depth, palette, motionReason } = useScenePreferences();
   const [paused, setPaused] = useState(false);
   const [lit, setLit] = useState(true);
-  const camera = useRef(createSceneCamera(initial));
   const time = useRef(0);
   const moving = motion && !paused;
-  const { viewportRef, canvasRef, supported, invalidate } = useCanvasScene(frame => {
-    const view = camera.current;
-    if (!view.dragging) time.current += frame.delta * intensity;
-    drawTree(frame, {
-      yaw: view.yaw + time.current * 0.17 + (moving ? view.parallaxX : 0),
-      pitch: Math.max(-0.28, Math.min(0.12, view.pitch + (moving ? view.parallaxY : 0))),
-    }, time.current, depth, lit, palette, theme === 'light');
+  const { viewportRef, canvasRef, supported } = useCanvasScene(frame => {
+    time.current += frame.delta * intensity;
+    drawTree(frame, time.current, depth, lit, palette, theme === 'light');
   }, { automatic: moving, compact: false });
 
   const toggleLights = () => setLit(value => !value);
-  const navigation = useSceneCamera({
-    cameraRef: camera, initial, interactive: depth && supported !== false, invalidate, onTap: toggleLights,
-  });
 
   return <>
     {motion && <div className="christmas-snow" aria-hidden="true" data-light={theme === 'light'} data-paused={paused}><i /><i /><i /></div>}
     <section className="mxv-core christmas-tree" aria-label="Christmas tree">
       <div className="mxv-core-meta"><span>MRG / CHRISTMAS</span></div>
-      <div {...navigation.bindings} ref={viewportRef} className="mxv-viewport mxv-core-viewport"
-        data-rotatable={depth && supported !== false || undefined} role="button"
-        aria-label="Christmas tree lights" aria-pressed={lit} tabIndex={0}
-        onKeyDown={event => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            if (!event.repeat) toggleLights();
-          } else navigation.bindings.onKeyDown(event);
-        }}>
+      <div ref={viewportRef} className="mxv-viewport mxv-core-viewport"
+        role="img" aria-label="Christmas tree with a golden star">
         <canvas ref={canvasRef} className="mxv-canvas" hidden={supported === false} aria-hidden="true" />
         {supported === false && <svg className="mxv-fallback" viewBox="0 0 320 320" aria-hidden="true">
           <path d="M160 52 100 139h26l-54 63h35l-61 68h228l-61-68h35l-54-63h26Z" fill="none" stroke="currentColor" strokeWidth="2"/>
@@ -89,7 +91,6 @@ function Tree() {
           </button>
         </fieldset>
       </div>
-      <p className="mxv-help">{depth && supported !== false && 'Drag or use arrow keys to rotate · '}Tap to toggle lights.</p>
     </section>
   </>;
 }
