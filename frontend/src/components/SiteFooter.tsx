@@ -1,3 +1,4 @@
+import { SnowControl } from '../design-system/visuals/ChristmasSeason';
 import { Link } from 'react-router-dom';
 import { contactProfiles } from '../data/socialProfiles';
 import { Mark } from './Icon';
@@ -10,6 +11,7 @@ export function SiteFooter({ backToTop = false }: { backToTop?: boolean }) {
       <nav aria-label="Site information">
         <Link to="/about">About us</Link>
         <Link to="/privacy">Privacy policy</Link>
+        {!backToTop && <SnowControl />}
         {backToTop && <a href="#top">Back to top ↑</a>}
       </nav>
       <nav aria-label="Social links">

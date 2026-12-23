@@ -1,3 +1,4 @@
+import { SnowControl } from './design-system/visuals/ChristmasSeason';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { canDownloadSessionVpn } from './services/sessionService';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -85,6 +86,7 @@ function PublicAuthRoute({ children }: { children: React.ReactNode }) {
 function PassagePage() {
   return (
     <main className="not-found-page" style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto', minHeight: '80vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '2rem' }}>
+      <SnowControl />
       <span className="platform-eyebrow" style={{ color: 'var(--lime)' }}>YOU FOUND THE PASSAGE</span>
       <h1 style={{ margin: '1rem 0' }}>The monument is only the surface.<br /><em>Look where the water used to be.</em></h1>
       <p style={{ color: 'var(--muted)', fontSize: '0.95rem', lineHeight: 1.7 }}>

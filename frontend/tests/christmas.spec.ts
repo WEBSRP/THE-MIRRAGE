@@ -41,7 +41,72 @@ test('holiday lights, snow and original signal are independently accessible', as
   await expect(tree).toBeVisible();
   await page.getByRole('link', { name: 'Enter the range' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.locator('.christmas-snow, .santa-sky')).toHaveCount(0);
+  await expect(snow).toHaveCount(1);
+  await expect(page.locator('.santa-sky, .christmas-tree')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Pause snow' }).click();
+  await page.getByRole('link', { name: 'Back to surface' }).click();
+  await expect(page.getByRole('button', { name: 'Resume Christmas animation' })).toBeVisible();
+  await expect(snow.locator('i').first()).toHaveCSS('animation-play-state', 'paused');
+});
+
+test('one snowfall covers public, sign-in, and workspace routes without blocking navigation', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 25, 12));
+  const snow = page.locator('.christmas-snow');
+  const checkSnow = async () => {
+    await expect(snow).toHaveCount(1);
+    await expect(snow).toBeInViewport();
+    await expect(snow).toHaveCSS('pointer-events', 'none');
+    await expect(snow.locator('i').first()).toHaveCSS('animation-play-state', 'running');
+    await expect(page.locator('.santa-sky, .christmas-tree')).toHaveCount(0);
+  };
+  for (const path of ['/about', '/privacy', '/passage', '/missing']) {
+    await page.goto(path);
+    await checkSnow();
+    await expect(page.getByRole('button', { name: 'Pause snow' })).toBeVisible();
+  }
+  await page.route('**/api/v1/auth/request-otp', route => route.fulfill({ json: { resend_after_seconds: 0 } }));
+  await page.goto('/login');
+  await checkSnow();
+  await page.getByLabel('Email address').fill('player@example.com');
+  await page.getByRole('button', { name: 'Send verification code' }).click();
+  await expect(page).toHaveURL(/\/verify-otp$/);
+  await checkSnow();
+
+  await page.addInitScript(() => localStorage.setItem('mirrage-token', 'test-token'));
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: {
+    id: 'snow-test', username: 'player', email: 'player@example.com', is_active: true,
+  } }));
+  for (const path of ['/dashboard', '/challenges', '/challenges/example', '/sessions', '/vpn', '/leaderboard', '/docs', '/profile', '/settings']) {
+    await page.goto(path);
+    await expect(page.locator('.platform-content')).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(path);
+    await checkSnow();
+    if (path === '/dashboard') {
+      await expect(page.locator('.dashboard-space')).toBeVisible();
+      const backdrop = await page.locator('.dashboard-space').evaluate(el => getComputedStyle(el, '::before').content);
+      expect(backdrop).toBe('none');
+    }
+  }
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(snow).toHaveAttribute('data-light', 'true');
+  await page.getByRole('button', { name: 'Pause snow' }).click();
+  await page.locator('.platform-sidebar').getByRole('link', { name: 'Dashboard' }).click();
+  await expect(snow.locator('i').first()).toHaveCSS('animation-play-state', 'paused');
+  await page.getByRole('button', { name: 'Resume snow' }).click();
+  await checkSnow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(snow).toHaveCount(0);
+});
+
+test('snow retires on an open inner page without resetting form input', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-01T23:59:30+05:30') });
+  await page.goto('/login');
+  const email = page.getByLabel('Email address');
+  await email.fill('player@example.com');
+  await expect(page.locator('.christmas-snow')).toBeVisible();
+  await page.clock.fastForward(30_000);
+  await expect(page.locator('.christmas-snow, .snow-control')).toHaveCount(0);
+  await expect(email).toHaveValue('player@example.com');
 });
 
 test('Santa rides with two running reindeer and tosses gifts on both passes', async ({ page }) => {

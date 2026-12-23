@@ -63,3 +63,34 @@
 @media (prefers-reduced-motion: reduce) {
   .christmas-snow { display: none; }
 }
+
+/* On inner pages keep flakes behind forms, navigation and workspace panels. */
+.christmas-snow:has(~ :is(.auth-shell, .platform-shell, .public-info, .not-found-page)) {
+  opacity: .74;
+  mask-image: linear-gradient(90deg, #000, #0009 30% 70%, #000);
+}
+.christmas-snow ~ .auth-shell .auth-panel > * { z-index: 1; }
+.christmas-snow:has(~ .platform-shell) { z-index: 0; }
+.christmas-snow ~ .platform-shell .platform-content { position: relative; }
+/* Keep the dashboard's solid ink below the flakes instead of masking them. */
+.christmas-snow ~ .platform-shell:has(.dashboard-space) { background-image: none; }
+.christmas-snow ~ .platform-shell .dashboard-space::before { content: none; }
+.christmas-snow ~ .platform-shell .mirrage-footer,
+.christmas-snow ~ .public-info > *,
+.christmas-snow ~ .not-found-page > * {
+  position: relative;
+  z-index: 1;
+}
+.snow-control {
+  padding: 0;
+  min-height: 36px;
+  background: transparent;
+  color: var(--muted-light);
+  border: 0;
+  font: inherit;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mirrage-footer .snow-control { font-size: .875rem; }
+.snow-control:hover, .snow-control:focus-visible { color: var(--lime); }

@@ -1,46 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useDesign } from '../DesignProvider';
 import { useCanvasScene } from './useCanvasScene';
 import { useScenePreferences } from './useScenePreferences';
 import { SignalCore } from './SignalCore';
 import { SantaFlight } from './SantaFlight';
 import { drawTree } from './christmasTree';
-import './christmas.css';
-
-// One edition only. Use the same cutoff worldwide, including already-open tabs.
-const start = Date.parse('2026-12-01T00:00:00+05:30');
-const end = Date.parse('2027-01-02T00:00:00+05:30');
+import { useChristmas } from './ChristmasSeason';
 
 export function SeasonalSignal() {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const boundary = now < start ? start : end;
-    if (now >= end) return;
-    const refresh = () => setNow(Date.now());
-    // Long waits can overflow the signed 32-bit browser timeout.
-    const timer = window.setTimeout(refresh, Math.min(boundary - Date.now(), 2_147_483_647));
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('pageshow', refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
-      window.removeEventListener('pageshow', refresh);
-    };
-  }, [now]);
-
-  return now >= start && now < end ? <ChristmasScene /> : <SignalCore compact={false} />;
-}
-
-function ChristmasScene() {
-  const [festive, setFestive] = useState(() => {
-    try { return sessionStorage.getItem('mirrage-classic-signal') !== 'true'; }
-    catch { return true; }
-  });
-  function toggle() {
-    try { sessionStorage.setItem('mirrage-classic-signal', String(festive)); }
-    catch { /* Selection still works without storage. */ }
-    setFestive(!festive);
-  }
+  const { active, festive, toggle } = useChristmas();
+  if (!active) return <SignalCore compact={false} />;
 
   return <div className="christmas-display">
     <div className="christmas-switch">
@@ -55,7 +24,7 @@ function ChristmasScene() {
 function Tree() {
   const { theme } = useDesign();
   const { motion, intensity, depth, palette, motionReason } = useScenePreferences();
-  const [paused, setPaused] = useState(false);
+  const { paused, togglePause } = useChristmas();
   const [lit, setLit] = useState(true);
   const time = useRef(0);
   const moving = motion && !paused;
@@ -67,7 +36,6 @@ function Tree() {
   const toggleLights = () => setLit(value => !value);
 
   return <>
-    {motion && <div className="christmas-snow" aria-hidden="true" data-light={theme === 'light'} data-paused={paused}><i /><i /><i /></div>}
     {motion && <SantaFlight paused={paused} />}
     <section className="mxv-core christmas-tree" aria-label="Christmas tree">
       <div className="mxv-core-meta"><span>MRG / CHRISTMAS</span></div>
@@ -88,7 +56,7 @@ function Tree() {
         <fieldset className="mxv-controls" aria-label="Christmas controls">
           <button type="button" className="mxv-button mxv-button--accent" aria-pressed={lit} onClick={toggleLights}>Lights</button>
           <button type="button" className="mxv-button" disabled={!motion} title={motionReason || undefined}
-            aria-label={paused ? 'Resume Christmas animation' : 'Pause Christmas animation'} onClick={() => setPaused(!paused)}>
+            aria-label={paused ? 'Resume Christmas animation' : 'Pause Christmas animation'} onClick={togglePause}>
             {paused ? 'Resume' : 'Pause'}
           </button>
         </fieldset>
