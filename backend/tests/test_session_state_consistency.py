@@ -10,7 +10,7 @@ Verifies:
 6. Pod running and containers ready -> session marked READY.
 7. Disappearing pod detected on session-status read.
 8. Disappearing pod detected by reconciliation pass.
-9. Five-session limit enforced (5 active allowed, 6th rejected, released slot immediately usable).
+9. Five-session limit enforced (5 active allowed, 6th rejected, released slot usable after the cleanup delay).
 10. Double start from same player rejected or safely idempotent without allocating a second slot.
 11. Stop Environment is safe to call when pod already gone.
 12. Stop Environment clears target IP.
@@ -208,7 +208,7 @@ async def test_8_disappearing_pod_detected_by_reconciliation_pass(
 async def test_9_five_session_limit_enforced_and_released_slot_reused(
     async_client: AsyncClient, test_user, db_session
 ):
-    """9. Five-session limit enforced: 5 active allowed, 6th rejected, released slot immediately usable."""
+    """9. Five-session limit enforced: 5 active allowed, 6th rejected, released slot usable after the cleanup delay."""
     from backend.app.core.security import create_access_token, hash_password
     from backend.app.models.user import User
 
@@ -251,7 +251,18 @@ async def test_9_five_session_limit_enforced_and_released_slot_reused(
     )
     assert stop_resp.status_code == 200
 
-    # Now 6th user can start successfully
+    # Stopping a ready session retains its slot during cleanup.
+    blocked = await async_client.post(
+        f"{settings.API_V1_STR}/session/start",
+        headers={"Authorization": f"Bearer {tokens[5]}"},
+    )
+    assert blocked.status_code == 503
+    stopped = await db_session.scalar(select(GameSession).where(GameSession.user_id == users[0].id))
+    assert stopped.slot_release_not_before is not None
+    stopped.slot_release_not_before = datetime.now(timezone.utc) - timedelta(seconds=1)
+    await db_session.commit()
+
+    # The sixth user can now claim the released slot.
     retry_6th = await async_client.post(
         f"{settings.API_V1_STR}/session/start",
         headers={"Authorization": f"Bearer {tokens[5]}"},

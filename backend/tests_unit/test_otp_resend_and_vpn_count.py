@@ -1,6 +1,6 @@
 """Service tests with in-memory records; no database or network needed."""
 import asyncio
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -20,7 +20,7 @@ async def test_immediate_resend_is_single_use_and_cannot_bypass_cooldown():
         rows = list(records)
         return Mock(scalars=Mock(return_value=Mock(all=Mock(return_value=rows))))
     def add(record):
-        record.created_at = datetime.now()
+        record.created_at = datetime.now(timezone.utc)
         record.is_used = False
         records.append(record)
     db = Mock(bind=SimpleNamespace(dialect=SimpleNamespace(name='sqlite')),
